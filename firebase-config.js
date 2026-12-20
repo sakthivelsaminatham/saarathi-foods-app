@@ -1,13 +1,9 @@
-// Paste your Firebase web app settings here (Firebase console > Project settings > Your apps > Config).
-// Leave it as null to use the app on one phone only (data stays on that phone).
-window.FB_CONFIG = null;
-/* Example:
+// Firebase settings for Saarathi Foods (these are public web settings, not passwords).
 window.FB_CONFIG = {
-  apiKey: "AIza....",
-  authDomain: "saarathi-foods.firebaseapp.com",
-  projectId: "saarathi-foods",
-  storageBucket: "saarathi-foods.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abc123"
+  apiKey: "AIzaSyCcxj82jqsCkl9BaKkpnCoarNWavjXiMvY",
+  authDomain: "sarathi-foods.firebaseapp.com",
+  projectId: "sarathi-foods",
+  storageBucket: "sarathi-foods.firebasestorage.app",
+  messagingSenderId: "773391678904",
+  appId: "1:773391678904:web:dda27d31a088869827a34d"
 };
-*/
