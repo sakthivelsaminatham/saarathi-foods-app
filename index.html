@@ -1257,7 +1257,7 @@ try{await fbLoad(B+'firebase-app-compat.js');await fbLoad(B+'firebase-auth-compa
 const app=firebase.apps.length?firebase.app():firebase.initializeApp(C),fs=firebase.firestore();
 try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
 try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
-const au=firebase.auth();window._fbAuth=au;
+const au=firebase.auth();window._fbAuth=au;try{await au.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch(e){}
 let u=await new Promise(r=>{const un=au.onAuthStateChanged(x=>{un();r(x)})});
 if(!u)await new Promise(done=>fbLoginView(au,done));
 return{doc:p=>fs.doc(p),collection:c=>fs.collection(c)}}
