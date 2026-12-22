@@ -1492,5 +1492,15 @@ ov.addEventListener('keydown',e=>{if(e.key==='Escape'){shut();return}if(e.key===
 })();
 }
 </script>
+<style>.pwx{position:relative;display:block}.pwx input{padding-right:50px}.pwx input::-ms-reveal{display:none}.pwx button{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:inherit;opacity:.75;display:grid;place-items:center;cursor:pointer;padding:0}</style>
+<script>
+/* ---- Eye button on every password and PIN box ---- */
+(()=>{const ic=on=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${on?'<path d="M4 4l16 16"/>':''}</svg>`;
+const add=i=>{const foc=document.activeElement===i,w=document.createElement('span'),b=document.createElement('button');w.className='pwx';b.type='button';i.before(w);w.append(i,b);
+const set=on=>{i.type=on?'text':'password';b.innerHTML=ic(on);b.setAttribute('aria-label',on?'Hide password':'Show password')};set(false);
+b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();set(i.type==='password')});if(i.form)i.form.addEventListener('submit',()=>set(false));if(foc)i.focus()};
+const scan=()=>document.querySelectorAll('input[type=password]').forEach(i=>{if(!i.closest('.pwx'))add(i)});
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
+</script>
 </body>
 </html>
