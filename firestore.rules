@@ -4,19 +4,44 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Saarathi Foods: the owner can do everything.
     // Salesman accounts can only make bills and estimates.
+    // Secondary admin and bill manager: only what the owner ticked.
     function owner() {
       return request.auth != null && request.auth.uid == 'PASTE-OWNER-UID';
     }
     function acc() {
       return get(/databases/$(database)/documents/staffacc/$(request.auth.uid)).data;
     }
+    function usr() {
+      return get(/databases/$(database)/documents/users/$(acc().user)).data;
+    }
     function staff() {
       return request.auth != null
         && exists(/databases/$(database)/documents/staffacc/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(acc().user)).data.get('active', true) == true;
+        && usr().get('active', true) == true;
+    }
+    function admin() {
+      return staff() && usr().role == 'secadmin';
+    }
+    function full() {
+      return staff() && usr().role in ['secadmin', 'manager'];
+    }
+    function sales() {
+      return staff() && !(usr().role in ['secadmin', 'manager']);
+    }
+    function can(k) {
+      return full() && usr().get('perms', {}).get(k, true) == true;
+    }
+    function canDelete() {
+      return full() && usr().get('perms', {}).get('delete', false) == true;
+    }
+    function canMoney() {
+      return full() && usr().get('perms', {}).get('profit', usr().role == 'secadmin') == true;
     }
     function changed() {
       return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function notCancelling() {
+      return request.resource.data.get('status', '') != 'Cancelled' || canDelete();
     }
 
     match /{document=**} {
@@ -31,37 +56,125 @@ service cloud.firestore {
     match /companies/{id} {
       allow read: if staff();
     }
-    match /products/{id} {
-      allow read: if staff();
-    }
-    match /payments/{id} {
-      allow read: if staff();
-    }
-    match /sret/{id} {
-      allow read: if staff();
-    }
-    match /redeem/{id} {
-      allow read: if staff();
+    match /reqs/{id} {
+      allow read: if full() && resource.data.by == acc().user;
+      allow create: if full() && request.resource.data.by == acc().user && request.resource.data.st == 'wait';
     }
     match /settings/{id} {
       allow read: if staff();
       allow update: if staff() && changed().hasOnly(['nextNo', 'seq']);
+      allow update: if full() && changed().hasOnly(['nextNo', 'seq', 'units', 'remLog', 'loyRate', 'loyVal', 'loyMin']);
+      allow update: if admin() && !changed().hasAny(['ownerPin', 'ownerPhone']);
+    }
+    match /products/{id} {
+      allow read: if staff();
+      allow create: if can('products');
+      allow update: if can('products') || (full() && changed().hasOnly(['vars']));
+      allow delete: if canDelete();
+    }
+    match /moves/{id} {
+      allow read, create: if full();
     }
     match /shops/{id} {
-      allow read, create: if staff();
+      allow read: if staff();
+      allow create: if sales() || can('shops');
+      allow update: if can('shops');
+      allow delete: if canDelete();
     }
     match /orders/{id} {
       allow read: if staff();
-      allow create: if staff()
-        && request.resource.data.pay == 'credit'
-        && request.resource.data.status == 'New';
+      allow create: if sales() && request.resource.data.pay == 'credit' && request.resource.data.status == 'New';
+      allow create: if full() && (request.resource.data.pay == 'credit' || can('payin'));
+      allow update: if full() && notCancelling() && (can('payin') || request.resource.data.get('pay', '') == resource.data.get('pay', ''));
+      allow delete: if canDelete();
     }
     match /docs/{id} {
       allow read: if staff();
-      allow create: if staff() && request.resource.data.type in ['est', 'pfi', 'so'];
-      allow update: if staff()
-        && resource.data.type in ['est', 'pfi', 'so']
-        && changed().hasOnly(['status', 'orderId', 'orderNo']);
+      allow create: if sales() && request.resource.data.type in ['est', 'pfi', 'so'];
+      allow update: if sales() && resource.data.type in ['est', 'pfi', 'so'] && changed().hasOnly(['status', 'orderId', 'orderNo']);
+      allow create: if full();
+      allow update: if full() && notCancelling();
+      allow delete: if canDelete();
+    }
+    match /payments/{id} {
+      allow read: if staff();
+      allow create, update: if can('payin');
+      allow delete: if canDelete();
+    }
+    match /sret/{id} {
+      allow read: if staff();
+      allow create, update: if can('payin');
+      allow delete: if canDelete();
+    }
+    match /redeem/{id} {
+      allow read: if staff();
+      allow create, update: if can('payin');
+      allow delete: if canDelete();
+    }
+    match /fa/{id} {
+      allow read, create, update: if full();
+      allow delete: if canDelete();
+    }
+    match /purch/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /pret/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /pord/{id} {
+      allow read, create: if can('purchase');
+      allow update: if can('purchase') && notCancelling();
+      allow delete: if canDelete();
+    }
+    match /exp/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /inc/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /expcat/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /expitem/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /inccat/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /incitem/{id} {
+      allow read, create, update: if can('purchase');
+      allow delete: if canDelete();
+    }
+    match /banks/{id} {
+      allow read, create, update: if canMoney();
+      allow delete: if canDelete();
+    }
+    match /bankx/{id} {
+      allow read, create, update: if canMoney();
+      allow delete: if canDelete();
+    }
+    match /chq/{id} {
+      allow read, create, update: if canMoney();
+      allow delete: if canDelete();
+    }
+    match /staff/{id} {
+      allow read, create, update: if admin();
+    }
+    match /att/{id} {
+      allow read, create, update: if admin();
+    }
+    match /adv/{id} {
+      allow read, create, update: if admin();
+    }
+    match /salpay/{id} {
+      allow read, create, update: if admin();
     }
   }
 }
