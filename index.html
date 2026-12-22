@@ -174,7 +174,7 @@ const L=c=>Object.entries(S[c]).map(([id,v])=>({...v,id}));
 const live=o=>o.status!=='Cancelled';const balTxt=b=>b<0?'Advance with you: '+inr(-b):'Balance due now: '+inr(b);const isCash=p=>!['Loyalty','Return','Discount'].includes(p.mode);
 const allVars=()=>L('products').flatMap(p=>(p.vars||[]).map(v=>({p,v})));
 const findVar=(pid,vid)=>{const p=S.products[pid];if(!p)return null;return{p:{...p,id:pid},v:(p.vars||[]).find(x=>x.id===vid)}};
-const UN=p=>(p&&p.unit)||'ctn';const vname=(p,v)=>p.name+(String(v.w||'').trim()?' '+v.w+' '+v.u:'');
+const UN=p=>(p&&p.unit)||'ctn';const vname=(p,v)=>p.name+((p.vars||[]).length>1&&String(v.w||'').trim()?' '+v.w+' '+v.u:'');
 const card=(l,v,s='',t='')=>`<div class="card ${t}"><p>${l}</p><b>${v}</b><small>${s}</small></div>`;
 const logoH=()=>{const c=cfg();return c.logo&&/^data:image\//.test(c.logo)?`<img src="${esc(c.logo)}" alt="">`:'<img src="icon-192.png" alt="">'};
 const kfmt=n=>n>=1000?Math.round(n/1000)+'k':String(Math.round(n));
