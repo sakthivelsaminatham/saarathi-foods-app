@@ -68,7 +68,7 @@ service cloud.firestore {
       return c in ['payments', 'sret', 'redeem'];
     }
     function canRead(c) {
-      return c in ['settings', 'products', 'shops', 'orders', 'docs', 'payments', 'sret', 'redeem']
+      return c in ['settings', 'products', 'shops', 'orders', 'docs', 'payments', 'sret', 'redeem', 'files']
         || (c in ['moves', 'fa'] && full())
         || (buying(c) && can('purchase'))
         || (money(c) && canMoney())
@@ -77,6 +77,7 @@ service cloud.firestore {
     function canCreate(c) {
       return (c == 'products' && can('products'))
         || (c in ['moves', 'fa'] && full())
+        || (c == 'files' && staff())
         || (c == 'shops' && (sales() || can('shops')))
         || (c == 'orders' && sales() && request.resource.data.pay == 'credit' && request.resource.data.status == 'New')
         || (c == 'orders' && full() && (request.resource.data.pay == 'credit' || can('payin')))
@@ -116,8 +117,8 @@ service cloud.firestore {
       allow get: if staff() && ((id == 'orig' && usr().get('orig', true) == true) || ('c' + id) in usr().get('cop', []));
     }
     match /reqs/{id} {
-      allow read: if full() && resource.data.by == acc().user;
-      allow create: if full() && request.resource.data.by == acc().user && request.resource.data.st == 'wait';
+      allow read: if staff() && resource.data.by == acc().user;
+      allow create: if staff() && request.resource.data.by == acc().user && request.resource.data.st == 'wait';
     }
     match /{col}/{id} {
       allow read: if inCo(col) && canRead(base(col));
