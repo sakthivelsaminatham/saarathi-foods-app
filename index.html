@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="firebase-config.js"></script>
 <meta name="apple-mobile-web-app-title" content="Saarathi">
@@ -258,7 +258,7 @@ const allVars=()=>L('products').flatMap(p=>(p.vars||[]).map(v=>({p,v})));
 const findVar=(pid,vid)=>{const p=S.products[pid];if(!p)return null;return{p:{...p,id:pid},v:(p.vars||[]).find(x=>x.id===vid)}};
 const UN=p=>(p&&p.unit)||'ctn';const vname=(p,v)=>p.name+((p.vars||[]).length>1&&String(v.w||'').trim()?' '+v.w+' '+v.u:'');
 const card=(l,v,s='',t='')=>`<div class="card ${t}"><p>${l}</p><b>${v}</b><small>${s}</small></div>`;
-const logoH=()=>{const c=cfg();return c.logo&&c.logo!==DLOGO&&/^data:image\//.test(c.logo)?`<img src="${esc(c.logo)}" alt="">`:'<img src="icon-192.png?v=2" alt="">'};
+const logoH=()=>{const c=cfg();return c.logo&&c.logo!==DLOGO&&/^data:image\//.test(c.logo)?`<img src="${esc(c.logo)}" alt="">`:'<img src="icon-192.png?v=3" alt="">'};
 const kfmt=n=>n>=1000?Math.round(n/1000)+'k':String(Math.round(n));
 
 /* ---- Tamil ---- */
@@ -1738,7 +1738,7 @@ try{let j=await call('signUp');if(j.error&&/EMAIL_EXISTS/.test(j.error.message))
 if(j.localId===own.uid){b.disabled=false;return toast('This is your own email. Use a different one for staff')}
 await db.doc('staffacc/'+j.localId).set({user:id,email:em,t:Date.now()});const u=clone(S.users[id]);await put('users',id,{...u,perms:{...(u.perms||{}),payin:false,delete:false}});
 modal(`<h2>Sign-in is ready</h2><p>${esc(em)}</p><p class="small">On the staff phone, open the app and sign in with this email and password. No PIN is needed.</p><p class="small warn">If you have not yet published the new security rules, do that before giving the phone.</p><button type="button" class="btn wide" data-a="close">Close</button>`)}catch(e){b.disabled=false;toast('Could not create the sign-in. Check the internet')}};
-function fbLoginView(au,done){document.body.classList.add('locked');const a=$('#app');a.innerHTML=`<section class="hero" style="max-width:520px;margin:6vh auto 0"><div class="row" style="flex-wrap:nowrap"><span class="logo dlogo" style="display:grid;place-items:center"><img src="icon-192.png?v=2" alt=""></span><div><h1 style="font-size:30px">Saarathi Foods</h1><p class="small mute">Sign in with the email and password your owner gave you</p></div></div><form id="fbf" style="display:flex;flex-direction:column;gap:12px"><label>Email<input name="em" type="email" autocomplete="username" required></label><label>Password<input name="pw" type="password" autocomplete="current-password" required></label><button class="btn wide">Sign in</button><p id="fbe" class="small red" role="alert"></p></form></section>`;
+function fbLoginView(au,done){document.body.classList.add('locked');const a=$('#app');a.innerHTML=`<section class="hero" style="max-width:520px;margin:6vh auto 0"><div class="row" style="flex-wrap:nowrap"><span class="logo dlogo" style="display:grid;place-items:center"><img src="icon-192.png?v=3" alt=""></span><div><h1 style="font-size:30px">Saarathi Foods</h1><p class="small mute">Sign in with the email and password your owner gave you</p></div></div><form id="fbf" style="display:flex;flex-direction:column;gap:12px"><label>Email<input name="em" type="email" autocomplete="username" required></label><label>Password<input name="pw" type="password" autocomplete="current-password" required></label><button class="btn wide">Sign in</button><p id="fbe" class="small red" role="alert"></p></form></section>`;
 $('#fbf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;$('#fbe').textContent='';try{await au.signInWithEmailAndPassword(f.em.value.trim(),f.pw.value);document.body.classList.remove('locked');a.innerHTML='<p class="empty">Loading your data…</p>';done()}catch(err){$('#fbe').textContent=/network/i.test(err.code||'')?'No internet connection. Try again.':'Wrong email or password.';b.disabled=false}})}
 {const _m=V.more;V.more=()=>_m()+(window._fbAuth&&window._fbAuth.currentUser?`<section class="panel"><p class="small mute">Online account: ${esc(window._fbAuth.currentUser.email||'')}</p><button class="btn ghost" data-a="fbout">Sign out of this phone</button></section>`:'')}
 A.fbout=()=>ask('Sign out of the online account on this phone? You will need the email and password to open the app again.',async()=>{try{await window._fbAuth.signOut()}catch(e){}try{await window._fbFs.terminate();await window._fbFs.clearPersistence()}catch(e){}try{['sf-staff',UK].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},'Sign out');
@@ -1882,7 +1882,7 @@ const d={};if(o.stocked){o.items.forEach(i=>{const k=i.pid+'|'+i.vid;d[k]=(d[k]|
 const id=EDT.id;await put('orders',id,n);const ch=Object.entries(d).filter(([,q])=>q).map(([k,q])=>{const[pid,vid]=k.split('|');return{pid,vid,qty:r2(q)}});if(ch.length)await stockChange(ch,'order','Edited #'+o.no);
 BIL=id;toast('Bill #'+o.no+' updated');A.goback();if(location.hash!=='#bill')setTimeout(()=>{if(location.hash!=='#bill'){goingBack=true;location.hash='bill'}},120)}finally{edBusy=false}}
 /* Keep the installed app on the newest version by itself */
-const VER='22';let verNew='';
+const VER='23';let verNew='';
 const verGo=()=>{if(!verNew||!$('#modal').hidden||EDT||Object.keys(cart).length||/^#(new-order|payin-new)$/.test(location.hash)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;const k='sf-ver-'+verNew;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}toast('Updating the app…');fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())};
 const verChk=async()=>{if(!/^http/.test(location.protocol))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).v||'');if(v&&+v>+VER){verNew=v;verGo()}}catch(e){}};
 setTimeout(verChk,5000);setInterval(verChk,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});window.addEventListener('hashchange',()=>setTimeout(verGo,400));
