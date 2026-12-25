@@ -16,9 +16,15 @@ jobs:
         with: { gradle-version: "8.13" }
       - run: gradle --no-daemon assembleRelease bundleRelease lintVitalRelease
         working-directory: android
+      - name: Add the signing and checking tools
+        run: |
+          B=$(ls -d $ANDROID_HOME/build-tools/36* | tail -1)
+          mkdir tools && cp $B/lib/apksigner.jar $B/zipalign $B/lib64/libc++.so tools/
+          $B/aapt2 dump badging android/app/build/outputs/apk/release/*.apk > tools/badging.txt
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned
           path: |
             android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/bundle/release/*.aab
+            tools/*
