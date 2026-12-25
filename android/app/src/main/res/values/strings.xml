@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Sarathi Foods</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://sakthivelsaminatham.github.io\"}}]</string>
+    <color name="brand">#1F57DB</color>
+    <color name="page">#F3F6FD</color>
+    <style name="PrintDialog" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+    <string name="choose">Choose your printer</string>
+    <string name="none">No paired printer found. Pair the printer in Bluetooth settings, then try again.</string>
+    <string name="open_bt">Bluetooth settings</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="other">Other printer</string>
+    <string name="printing">Printing…</string>
+    <string name="sent">Sent to printer</string>
+    <string name="saved">Printer saved</string>
+    <string name="failed">Could not connect to %1$s. Turn on the printer and keep it near the phone.</string>
+    <string name="denied">Allow Nearby devices permission to print by Bluetooth.</string>
+    <string name="no_bt">Bluetooth is off or not available on this phone.</string>
+    <string name="bad">The bill could not be read.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choose">பிரிண்டரைத் தேர்வு செய்யுங்கள்</string>
+    <string name="none">இணைத்த பிரிண்டர் எதுவும் இல்லை. Bluetooth அமைப்புகளில் பிரிண்டரை Pair செய்து மீண்டும் முயற்சி செய்யுங்கள்.</string>
+    <string name="open_bt">Bluetooth அமைப்புகள்</string>
+    <string name="cancel">ரத்து</string>
+    <string name="retry">மீண்டும் முயற்சி</string>
+    <string name="other">வேறு பிரிண்டர்</string>
+    <string name="printing">அச்சாகிறது…</string>
+    <string name="sent">பிரிண்டருக்கு அனுப்பப்பட்டது</string>
+    <string name="saved">பிரிண்டர் சேமிக்கப்பட்டது</string>
+    <string name="failed">%1$s உடன் இணைக்க முடியவில்லை. பிரிண்டரை ஆன் செய்து அருகில் வையுங்கள்.</string>
+    <string name="denied">Bluetooth-இல் அச்சிட Nearby devices அனுமதி கொடுங்கள்.</string>
+    <string name="no_bt">Bluetooth ஆஃப் ஆக உள்ளது அல்லது இந்த ஃபோனில் இல்லை.</string>
+    <string name="bad">பில்லைப் படிக்க முடியவில்லை.</string>
+</resources>
