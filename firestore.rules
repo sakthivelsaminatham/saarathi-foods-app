@@ -121,6 +121,9 @@ service cloud.firestore {
       allow read: if staff() && resource.data.by == acc().user;
       allow create: if staff() && request.resource.data.by == acc().user && request.resource.data.st == 'wait';
     }
+    match /pub/{id} {
+      allow get: if true;
+    }
     match /{col}/{id} {
       allow read: if inCo(col) && canRead(base(col));
       allow create: if inCo(col) && canCreate(base(col));
