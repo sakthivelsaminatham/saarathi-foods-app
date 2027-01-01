@@ -62,7 +62,7 @@ service cloud.firestore {
       return c in ['banks', 'bankx', 'chq'];
     }
     function people(c) {
-      return c in ['staff', 'att', 'adv', 'salpay'];
+      return c in ['staff', 'att', 'adv', 'salpay', 'scan'];
     }
     function receipts(c) {
       return c in ['payments', 'sret', 'redeem'];
@@ -105,6 +105,17 @@ service cloud.firestore {
         || (people(c) && admin());
     }
 
+    // Scan attendance: a worker's phone can only write its own times, with the server's clock.
+    function wk() {
+      return get(/databases/$(database)/documents/attacc/$(request.auth.uid)).data;
+    }
+    function mine(col, id) {
+      return col.matches('(.*_)?scan') && request.auth != null
+        && exists(/databases/$(database)/documents/attacc/$(request.auth.uid))
+        && wk().on == true && col == wk().col
+        && id.size() > 11 && id[0:id.size() - 11] == wk().sid;
+    }
+
     match /{document=**} {
       allow read, write: if owner();
     }
@@ -120,6 +131,21 @@ service cloud.firestore {
     match /reqs/{id} {
       allow read: if staff() && resource.data.by == acc().user;
       allow create: if staff() && request.resource.data.by == acc().user && request.resource.data.st == 'wait';
+    }
+    match /attacc/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid && resource.data.dev == ''
+        && changed().hasOnly(['dev']) && request.resource.data.dev is string && request.resource.data.dev.size() == 32;
+    }
+    match /{col}/{id} {
+      allow get: if mine(col, id);
+      allow create: if mine(col, id) && wk().dev != '' && request.resource.data.dev == wk().dev
+        && request.resource.data.sid == wk().sid && id == wk().sid + '_' + request.resource.data.date
+        && request.resource.data.keys().hasOnly(['sid', 'date', 'dev', 'lat', 'lng', 'ti'])
+        && request.resource.data.lat is number && request.resource.data.lng is number
+        && request.resource.data.ti == request.time;
+      allow update: if mine(col, id) && wk().dev != '' && resource.data.dev == wk().dev
+        && changed().hasOnly(['to']) && request.resource.data.to == request.time;
     }
     match /pub/{id} {
       allow get: if true;
